@@ -1,0 +1,391 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Body Checkup</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #071a36;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .animated-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background: linear-gradient(-45deg,
+                    #071a36,
+                    #123d75,
+                    #25165c,
+                    #075985);
+            background-size: 400% 400%;
+            animation: gradientMove 14s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* Glowing particles */
+        .particles {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            bottom: -30px;
+            width: 7px;
+            height: 7px;
+            background: #7dd3fc;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #38bdf8,
+                0 0 25px #38bdf8;
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+
+        .particle:nth-child(1) {
+            left: 10%;
+            animation-duration: 12s;
+        }
+
+        .particle:nth-child(2) {
+            left: 25%;
+            animation-duration: 16s;
+            animation-delay: 2s;
+        }
+
+        .particle:nth-child(3) {
+            left: 40%;
+            animation-duration: 13s;
+            animation-delay: 4s;
+        }
+
+        .particle:nth-child(4) {
+            left: 55%;
+            animation-duration: 18s;
+            animation-delay: 1s;
+        }
+
+        .particle:nth-child(5) {
+            left: 70%;
+            animation-duration: 14s;
+            animation-delay: 3s;
+        }
+
+        .particle:nth-child(6) {
+            left: 85%;
+            animation-duration: 17s;
+            animation-delay: 5s;
+        }
+
+        .particle:nth-child(7) {
+            left: 95%;
+            animation-duration: 15s;
+            animation-delay: 2s;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(.5);
+                opacity: 0;
+            }
+
+            20% {
+                opacity: .8;
+            }
+
+            80% {
+                opacity: .7;
+            }
+
+            100% {
+                transform: translateY(-110vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .navbar {
+            background: rgba(10, 30, 65, .85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #ffffff20;
+        }
+
+        .hero {
+            min-height: 440px;
+            padding: 110px 20px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero h1 {
+            color: #ffffff;
+            font-size: 45px;
+            font-weight: bold;
+            text-shadow: 0 0 20px #38bdf8;
+        }
+
+        .hero p {
+            color: #dbeafe;
+            font-size: 18px;
+        }
+
+        .main-btn {
+            display: inline-block;
+            background: linear-gradient(90deg, #1769ff, #06b6d4);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 0 20px #1769ff70;
+            transition: .3s;
+        }
+
+        .main-btn:hover {
+            color: white;
+            transform: translateY(-4px);
+            box-shadow: 0 0 30px #38bdf8;
+        }
+
+        .feature {
+            background: rgba(255, 255, 255, .10);
+            backdrop-filter: blur(12px);
+            border: 1px solid #ffffff30;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px #00000020;
+            height: 100%;
+            color: white;
+            transition: .3s;
+        }
+
+        .feature:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, .18);
+            box-shadow: 0 10px 30px #38bdf840;
+        }
+
+        .feature h4 {
+            color: #7dd3fc;
+            font-weight: bold;
+        }
+
+        .feature p {
+            color: #e0f2fe;
+            margin-bottom: 0;
+        }
+
+        .ecg {
+            width: 100%;
+            height: 55px;
+            margin-top: 35px;
+            opacity: .7;
+        }
+
+        .ecg polyline {
+            fill: none;
+            stroke: #67e8f9;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: heartbeat 5s linear infinite;
+        }
+
+        @keyframes heartbeat {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        footer {
+            color: #cbd5e1 !important;
+            border-top: 1px solid #ffffff20;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 75px 15px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .navbar-brand {
+                font-size: 17px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="animated-bg"></div>
+
+    <div class="particles">
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+        <span class="particle"></span>
+    </div>
+
+    <nav class="navbar navbar-dark navbar-expand-lg">
+        <div class="container">
+
+            <a class="navbar-brand fw-bold" href="/">
+                SmartBodyCheckup
+            </a>
+
+            <div class="ms-auto d-flex gap-2">
+
+                {% if request.user.is_authenticated %}
+
+                <a href="{% url 'user_dashboard' %}" class="btn btn-light text-primary">
+                    Dashboard
+                </a>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-danger">
+                        Logout
+                    </button>
+                </form>
+
+                {% else %}
+
+                <a href="{% url 'login' %}" class="btn btn-outline-light">
+                    Login
+                </a>
+
+                <a href="{% url 'register' %}" class="btn btn-light text-primary">
+                    Register
+                </a>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+
+            <h1>Smart Body Checkup System</h1>
+
+            <p class="mt-3">
+                AI Based Smart Health Assessment
+                and Body Checkup Platform
+            </p>
+
+            {% if request.user.is_authenticated %}
+
+            <a href="{% url 'user_dashboard' %}" class="main-btn">
+                Go to Dashboard
+            </a>
+
+            {% else %}
+
+            <a href="{% url 'register' %}" class="main-btn">
+                Get Started
+            </a>
+
+            {% endif %}
+
+            <svg class="ecg" viewBox="0 0 1000 100" preserveAspectRatio="none">
+                <polyline points="
+                    0,50 150,50 180,50 200,20 220,80
+                    240,10 260,50 400,50 500,50
+                    530,50 550,20 570,80 590,10
+                    610,50 750,50 850,50 880,20
+                    900,80 920,50 1000,50
+                " />
+            </svg>
+
+        </div>
+    </section>
+
+    <section class="container pb-5">
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="feature">
+                    <h4>BMI Calculator</h4>
+                    <p>Calculate your Body Mass Index.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature">
+                    <h4>Diabetes Prediction</h4>
+                    <p>Machine Learning based risk assessment.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature">
+                    <h4>Heart Health</h4>
+                    <p>Heart disease risk assessment.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="text-center p-4">
+        © 2026 Smart Body Checkup System
+    </footer>
+
+</body>
+
+</html>

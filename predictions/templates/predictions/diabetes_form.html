@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Risk Screening</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e0f2fe, #eef2ff);
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #2563eb;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, .08);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .field label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        .field input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .errors {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .notice {
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Popup overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, .55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+
+        .result-modal {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+            animation: popup .3s ease;
+        }
+
+        @keyframes popup {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .success-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: #dcfce7;
+            color: #15803d;
+            font-size: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-title {
+            color: #15803d;
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .result-text {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .probability {
+            margin: 20px 0;
+            padding: 18px;
+            background: #eff6ff;
+            border-radius: 12px;
+        }
+
+        .probability strong {
+            display: block;
+            color: #2563eb;
+            font-size: 28px;
+            margin-top: 8px;
+        }
+
+        .close-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .medical-note {
+            margin-top: 18px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media(max-width: 650px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .result-modal {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <a href="{% url 'user_dashboard' %}" class="back">
+            &#8592; Back to Dashboard
+        </a>
+
+        <div class="header">
+            <h1>Diabetes Risk Screening</h1>
+            <p>Enter your health information below.</p>
+        </div>
+
+        <div class="card">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="grid">
+                    {% for field in form %}
+                    <div class="field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+                        <div class="errors">
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if form.non_field_errors %}
+                <div class="errors">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <button type="submit" class="submit-btn">
+                    Predict Diabetes
+                </button>
+            </form>
+
+            <div class="notice">
+                This is an experimental machine-learning screening result,
+                not a medical diagnosis.
+            </div>
+
+        </div>
+    </div>
+
+    {% if result %}
+    <div class="modal-overlay" id="resultModal">
+
+        <div class="result-modal">
+
+            <div class="success-icon">✓</div>
+
+            <h2 class="result-title">Prediction Result</h2>
+
+            <p class="result-text">
+                <strong>{{ result.status }}</strong>
+            </p>
+
+            <div class="probability">
+                Model positive-class probability
+                <strong>
+                    {{ result.probability|floatformat:2 }}%
+                </strong>
+            </div>
+
+            <button class="close-btn" onclick="closeResult()">
+                Close
+            </button>
+
+            <div class="medical-note">
+                Medical Disclaimer: This is an experimental machine-learning
+                screening result, not a medical diagnosis. Consult a qualified
+                healthcare professional for medical assessment.
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
+    <script>
+        function closeResult() {
+            const modal = document.getElementById("resultModal");
+
+            if (modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Diabetes Prediction | Smart Body Checkup</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px 15px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #ddd;
+            transition: filter 0.3s ease;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #475569;
+            color: white;
+            padding: 11px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #334155;
+        }
+
+        h2 {
+            color: #1e293b;
+            margin-top: 5px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 13px;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            padding: 12px;
+            background: #fff7ed;
+            color: #9a3412;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .errorlist {
+            color: #dc2626;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.60);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Result Box */
+        .result-modal {
+            width: 100%;
+            max-width: 430px;
+            background: white;
+            border-radius: 20px;
+            padding: 32px 28px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            position: relative;
+            animation: slideUp 0.35s ease;
+        }
+
+        .result-icon {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            margin: 0 auto 18px;
+        }
+
+        .result-icon.positive {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .result-icon.negative {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .result-modal h2 {
+            font-size: 24px;
+            margin: 0 0 12px;
+            color: #1e293b;
+        }
+
+        .result-status {
+            font-size: 17px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .positive-text {
+            color: #dc2626;
+        }
+
+        .negative-text {
+            color: #15803d;
+        }
+
+        .probability-box {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .probability-label {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .probability-value {
+            font-size: 27px;
+            font-weight: bold;
+            color: #1e293b;
+        }
+
+        .modal-note {
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            width: 100%;
+            padding: 13px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .page-blurred {
+            filter: blur(4px);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 22px 18px;
+            }
+
+            .result-modal {
+                padding: 27px 20px;
+            }
+
+            .result-modal h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Main Form -->
+    <div class="container {% if result %}page-blurred{% endif %}" id="mainContainer">
+
+        <a href="{% url 'user_dashboard' %}" class="back-btn">
+            &#8592; Back to Dashboard
+        </a>
+
+        <h2>Diabetes Risk Screening</h2>
+
+        <p>Enter your health information below.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">
+                Predict Diabetes
+            </button>
+        </form>
+
+        <div class="disclaimer">
+            <strong>Medical Disclaimer:</strong>
+            This is an experimental machine-learning screening result,
+            not a medical diagnosis. Consult a qualified healthcare
+            professional for medical assessment.
+        </div>
+
+    </div>
+
+    <!-- Prediction Result Popup -->
+    {% if result %}
+
+    <div class="modal-overlay" id="resultOverlay">
+
+        <div class="result-modal">
+
+            {% if "Positive" in result.status %}
+
+            <div class="result-icon positive">
+                &#9888;
+            </div>
+
+            <h2>Prediction Completed</h2>
+
+            <p class="result-status positive-text">
+                {{ result.status }}
+            </p>
+
+            {% else %}
+
+            <div class="result-icon negative">
+                &#10003;
+            </div>
+
+            <h2>Prediction Completed</h2>
+
+            <p class="result-status negative-text">
+                {{ result.status }}
+            </p>
+
+            {% endif %}
+
+            <div class="probability-box">
+
+                <div class="probability-label">
+                    Model Positive-Class Probability
+                </div>
+
+                <div class="probability-value">
+                    {{ result.probability|floatformat:2 }}%
+                </div>
+
+            </div>
+
+            <p class="modal-note">
+                Your prediction has been successfully saved.
+                This experimental model result is not a medical diagnosis.
+                Please consult a qualified healthcare professional.
+            </p>
+
+            <button type="button" class="close-btn" onclick="closeResult()">
+                Close & Continue
+            </button>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <script>
+        function closeResult() {
+            const overlay = document.getElementById("resultOverlay");
+            const container = document.getElementById("mainContainer");
+
+            if (overlay) {
+                overlay.style.display = "none";
+            }
+
+            if (container) {
+                container.classList.remove("page-blurred");
+            }
+        }
+    </script>
+
+</body>
+
+</html>

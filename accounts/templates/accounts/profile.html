@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | Smart Body Checkup</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #263238;
+        }
+
+        .profile-container {
+            max-width: 950px;
+            margin: 45px auto;
+            padding: 15px;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #1266a5, #1689c9);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, .08);
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .05);
+            margin-bottom: 22px;
+        }
+
+        .profile-avatar,
+        .avatar-placeholder {
+            width: 115px;
+            height: 115px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            background: #e8f2fa;
+        }
+
+        .avatar-placeholder {
+            color: #1675ad;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #263238;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #344054;
+        }
+
+        .form-control {
+            padding: 12px;
+            border-radius: 9px;
+        }
+
+        .form-control:focus {
+            border-color: #1689c9;
+            box-shadow: 0 0 0 0.2rem rgba(22, 137, 201, .15);
+        }
+
+        .btn-save {
+            background: #1266a5;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 9px;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-save:hover {
+            background: #084c80;
+            color: white;
+        }
+
+        .btn-back {
+            padding: 12px 22px;
+            border-radius: 9px;
+        }
+
+        .profile-info {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        @media(max-width: 576px) {
+            .profile-container {
+                margin: 15px auto;
+            }
+
+            .profile-card {
+                padding: 20px;
+            }
+
+            .profile-header {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-container">
+
+        <!-- PROFILE HEADER -->
+        <div class="profile-header">
+
+            <div class="d-flex align-items-center gap-4 flex-wrap">
+
+                {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" class="profile-avatar" alt="Profile Photo">
+                {% else %}
+                <div class="avatar-placeholder">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                {% endif %}
+
+                <div>
+                    <h2 class="fw-bold mb-2">
+                        {{ request.user.username }}
+                    </h2>
+
+                    <p class="mb-2">
+                        <i class="bi bi-envelope me-2"></i>
+                        {{ request.user.email }}
+                    </p>
+
+                    <span class="badge bg-light text-primary px-3 py-2">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Registered User
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SUCCESS AND ERROR MESSAGES -->
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        <!-- PROFILE FORM -->
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <!-- REGISTRATION INFORMATION -->
+            <div class="profile-card">
+
+                <h4 class="section-title">
+                    <i class="bi bi-person-circle text-primary me-2"></i>
+                    Registration Information
+                </h4>
+
+                <div class="row g-3">
+
+                    {% for field in basic_form %}
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                        <small class="text-danger d-block">
+                            {{ error }}
+                        </small>
+                        {% endfor %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% for error in basic_form.non_field_errors %}
+                <small class="text-danger d-block mt-2">
+                    {{ error }}
+                </small>
+                {% endfor %}
+
+            </div>
+
+            <!-- PROFILE PICTURE -->
+            <div class="profile-card">
+
+                <h4 class="section-title">
+                    <i class="bi bi-camera text-primary me-2"></i>
+                    Profile Picture
+                </h4>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Upload Profile Picture
+                    </label>
+
+                    {{ profile_form.profile_picture }}
+
+                    {% for error in profile_form.profile_picture.errors %}
+                    <small class="text-danger d-block mt-1">
+                        {{ error }}
+                    </small>
+                    {% endfor %}
+
+                    <p class="profile-info mt-2 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Select an image to update your profile photo.
+                    </p>
+
+                </div>
+
+                {% for error in profile_form.non_field_errors %}
+                <small class="text-danger d-block">
+                    {{ error }}
+                </small>
+                {% endfor %}
+
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+                <a href="{% url 'user_dashboard' %}" class="btn btn-dark btn-back">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Dashboard
+
+                </a>
+
+                <button type="submit" class="btn-save">
+
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Automatically hide messages after 4.5 seconds
+        setTimeout(function () {
+
+            const alerts = document.querySelectorAll('.alert');
+
+            alerts.forEach(function (alert) {
+
+                const bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                bsAlert.close();
+
+            });
+
+        }, 4500);
+    </script>
+</body>
+
+</html>

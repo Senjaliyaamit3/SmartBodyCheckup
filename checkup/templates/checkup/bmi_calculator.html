@@ -1,0 +1,247 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator | Smart Body Checkup</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #243247;
+        }
+
+        .navbar {
+            background: #ffffff;
+            padding: 17px 30px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .05);
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .main-container {
+            max-width: 950px;
+            margin: 55px auto;
+            padding: 15px;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-heading h2 {
+            font-weight: 700;
+            color: #172554;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .06);
+        }
+
+        .form-label {
+            font-weight: 600;
+        }
+
+        .form-control {
+            padding: 13px;
+            border-radius: 10px;
+        }
+
+        .calculate-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 600;
+            width: 100%;
+        }
+
+        .calculate-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .result-card {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .bmi-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .category {
+            font-size: 21px;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        .scale {
+            display: flex;
+            height: 13px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .scale div {
+            flex: 1;
+        }
+
+        .underweight {
+            background: #60a5fa;
+        }
+
+        .normal {
+            background: #22c55e;
+        }
+
+        .overweight {
+            background: #facc15;
+        }
+
+        .obese {
+            background: #ef4444;
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: #2563eb;
+            font-weight: 600;
+        }
+
+        @media(max-width: 576px) {
+            .calculator-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="container-fluid">
+            <div class="brand">Smart Body Checkup</div>
+
+            <a href="{% url 'user_dashboard' %}" class="back-btn">
+                ← Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+
+        <div class="page-heading">
+            <h2>BMI Calculator</h2>
+            <p class="text-muted">
+                Calculate your Body Mass Index and understand your BMI category.
+            </p>
+        </div>
+
+        <div class="calculator-card">
+            <div class="mb-3">
+                <a href="{% url 'user_dashboard' %}" class="btn text-white"
+                    style="background-color: #362f2f; border: 1px solid #000000;">
+                    ← Back to Dashboard
+                </a>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Height (cm)</label>
+                        <input type="number" name="height" class="form-control" placeholder="Enter height in cm" min="1"
+                            max="300" step="0.1" value="{{ request.POST.height }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" name="weight" class="form-control" placeholder="Enter weight in kg" min="1"
+                            max="500" step="0.1" value="{{ request.POST.weight }}" required>
+                    </div>
+
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="calculate-btn">
+                        Calculate BMI
+                    </button>
+                </div>
+
+            </form>
+
+            {% if bmi is not None %}
+
+            <div class="result-card">
+
+                <p class="text-muted mb-1">Your BMI Result</p>
+
+                <div class="bmi-number">{{ bmi }}</div>
+
+                <div class="category">{{ category }}</div>
+
+                <div class="scale">
+                    <div class="underweight"></div>
+                    <div class="normal"></div>
+                    <div class="overweight"></div>
+                    <div class="obese"></div>
+                </div>
+
+                <div class="scale-labels">
+                    <span>Underweight</span>
+                    <span>Normal</span>
+                    <span>Overweight</span>
+                    <span>Obese</span>
+                </div>
+
+                <p class="text-muted mt-3 mb-0">
+                    BMI is a screening measure, not a medical diagnosis.
+                </p>
+
+            </div>
+
+            {% elif category %}
+
+            <div class="alert alert-danger mt-4">
+                {{ category }}
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
